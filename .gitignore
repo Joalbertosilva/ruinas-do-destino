@@ -1,0 +1,32 @@
+# --- Pastas geradas pela Unity (NÃO SUBIR) ---
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+# --- Arquivos gerados na raiz (NÃO SUBIR) ---
+# A Unity recria estes arquivos automaticamente
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.opendb
+*.VC.db
+
+# --- Lixo de Sistema Operacional ---
+.DS_Store
+Thumbs.db
+
+# --- Configurações do VS Code (NÃO SUBIR) ---
+# Você deve ignorar isso para não forçar suas configurações pessoais nos outros
+.vscode/
