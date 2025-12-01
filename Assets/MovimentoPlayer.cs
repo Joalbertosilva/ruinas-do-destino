@@ -7,15 +7,17 @@ public class MovimentoPlayer : MonoBehaviour
     private Rigidbody2D rb;
 
     [Header("Movement")]
-    [SerializeField] private float velocidade = 5f;
+    [SerializeField] private float velocidade = 2f;
 
     [Header("Jump")]
-    [SerializeField] private float jumpForce = 20f;
+    [SerializeField] private float jumpForce = 6f;
     [SerializeField] private float groundCheckRadius = 0.12f;
     [SerializeField] private LayerMask chaoLayer;
 
     [Header("Refs")]
     [SerializeField] private Transform peDoPersonagem;
+    public GameObject ataqueArea; // 🔹 ATACAR como no personagem antigo
+    public PlayerLife playerLife; // 🔹 Referência para vida
 
     private bool estaNoChao;
     private Animator animator;
@@ -23,6 +25,7 @@ public class MovimentoPlayer : MonoBehaviour
 
     private int andandoHash = Animator.StringToHash("andando");
     private int atacandoHash = Animator.StringToHash("atacando");
+    private int pulandoHash = Animator.StringToHash("pulando");
 
     private void Awake()
     {
@@ -35,24 +38,31 @@ public class MovimentoPlayer : MonoBehaviour
             Transform t = transform.Find("peDoPersonagem");
             if (t != null) peDoPersonagem = t;
         }
+
+        if (playerLife == null)
+            playerLife = GetComponent<PlayerLife>();
+
+        if (ataqueArea != null)
+            ataqueArea.SetActive(false); // Área de ataque desativa no início
     }
 
     private void Update()
     {
-        // Entrada de movimento imediata
+        // Movimento
         horizontalInput = Input.GetAxisRaw("Horizontal");
 
-        // Flip correto
+        // Flip
         if (horizontalInput < 0)
             spriteRenderer.flipX = false;
         else if (horizontalInput > 0)
             spriteRenderer.flipX = true;
 
-        // Checagem do chão
+        // Checa chão
         estaNoChao = Physics2D.OverlapCircle(peDoPersonagem.position, groundCheckRadius, chaoLayer);
 
-        // Atualiza animação andando
+        // Animações
         animator.SetBool(andandoHash, Mathf.Abs(horizontalInput) > 0.01f);
+        animator.SetBool(pulandoHash, !estaNoChao);
 
         // Ataque
         if (Input.GetKeyDown(KeyCode.Space))
@@ -71,8 +81,33 @@ public class MovimentoPlayer : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // Movimento sem delay
         rb.linearVelocity = new Vector2(horizontalInput * velocidade, rb.linearVelocity.y);
+    }
+
+    // ============================================================
+    //     🔥 MÉTODOS CHAMADOS PELA ANIMAÇÃO (como personagem antigo)
+    // ============================================================
+
+    public void AtivarAtaque()
+    {
+        if (ataqueArea != null)
+            ataqueArea.SetActive(true);
+    }
+
+    public void DesativarAtaque()
+    {
+        if (ataqueArea != null)
+            ataqueArea.SetActive(false);
+    }
+
+    // ============================================================
+    //     🔥 DANO RECEBIDO (caso inimigos ataquem você)
+    // ============================================================
+
+    public void TomarDano(int valor)
+    {
+        if (playerLife != null)
+            playerLife.SetHealth(-valor);
     }
 
     private void OnDrawGizmosSelected()
